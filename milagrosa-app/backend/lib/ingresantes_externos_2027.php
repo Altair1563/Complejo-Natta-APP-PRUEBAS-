@@ -24,7 +24,7 @@ function ingresante_externo_2027_numero_cuota(): int
 
 function ingresante_externo_2027_nombre_cuota(): string
 {
-    return 'Adelanto de Reserva de vacante (2027)';
+    return 'Adelanto Reserva de Vacante (2027)';
 }
 
 /**
@@ -63,9 +63,9 @@ function cuota_nombre_para_curso(int $numCuota, string $curso = '', ?string $fal
         7 => 'Septiembre',
         8 => 'Octubre',
         9 => 'Noviembre',
-        10 => 'Adelanto de Reserva de vacante (2027)',
-        11 => 'Resto Reserva de Vacante',
-        12 => 'Reserva de Vacante 2026',
+        10 => 'Adelanto Reserva de Vacante (2027)',
+        11 => 'Resto Reserva de Vacante (2027)',
+        12 => 'RESERVA DE VACANTE (2027)',
     ];
 
     return $meses[$numCuota] ?? ('Cuota ' . $numCuota);

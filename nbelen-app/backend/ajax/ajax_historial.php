@@ -89,7 +89,7 @@ function esc($str)
     return htmlspecialchars($str, ENT_QUOTES, 'UTF-8');
 }
 
-// Mapeo de número de cuota a nombre de mes (1-12)
+// Mapeo de número de cuota a nombre de mes / concepto
 $meses = [
     1  => 'Marzo',
     2  => 'Abril',
@@ -100,9 +100,29 @@ $meses = [
     7  => 'Septiembre',
     8  => 'Octubre',
     9  => 'Noviembre',
-    10 => 'Adelanto Reserva de Vacante',
-    11 => 'Resto Reserva de Vacante',
-    12 => 'RESERVA DE VACANTE 2026'
+    10 => 'Adelanto RV 2027',
+    11 => 'Resto RV 2027',
+    12 => 'Reserva de Vacante 2027',
+    15 => 'Adelanto RV 2027',
+    16 => 'Resto RV 2027',
+];
+
+// Vencimientos programados ciclo 2026 (RV 10–12 y 15–16: 30/12/2026)
+$vencimientos = [
+    1  => '30/03/2026',
+    2  => '30/04/2026',
+    3  => '30/05/2026',
+    4  => '30/06/2026',
+    5  => '30/07/2026',
+    6  => '30/08/2026',
+    7  => '30/09/2026',
+    8  => '30/10/2026',
+    9  => '30/11/2026',
+    10 => '30/12/2026',
+    11 => '30/12/2026',
+    12 => '30/12/2026',
+    15 => '30/12/2026',
+    16 => '30/12/2026',
 ];
 
 // ============================================
@@ -110,6 +130,7 @@ $meses = [
 // ============================================
 $cuotaVigente = (int)getConfig('cuota_vigente', 1);
 $mesActual = (int)date('n'); // 1=enero ... 12=diciembre
+$anoCiclo = 2026;
 
 // Función para determinar si una cuota es futura
 function esCuotaFutura($numCuota, $cuotaVigente, $mesActual, $curso = '')
@@ -130,11 +151,8 @@ if (empty($cuotas)): ?>
                 continue;
             }
             $mes = cuota_nombre_para_curso($numCuota, $cursoAlumno, $meses[$numCuota] ?? null);
-            $ano = (int)date('Y');
-
-            // Fecha de vencimiento estimada (30 del mes correspondiente)
-            // Ajusta según tu lógica real (puede venir de la BD)
-            $fechaVenc = sprintf("30/%02d/%d", $numCuota + 2, $ano); // Ej: cuota1 (marzo) -> 30/05
+            $ano = $anoCiclo;
+            $fechaVenc = $vencimientos[$numCuota] ?? '30/12/2026';
 
             $pendiente = isset($cuota['diferencia']) ? (float)$cuota['diferencia'] : 0;
             $montoFacturado = isset($cuota['monto_facturado']) ? (float)$cuota['monto_facturado'] : 0;
@@ -147,11 +165,15 @@ if (empty($cuotas)): ?>
             $iconAbonado = '<i class="zmdi zmdi-money zmdi-hc-fw"></i>';
             $iconPendiente = '<i class="zmdi zmdi-alert-circle zmdi-hc-fw"></i>';
 
+            // RV (10–12 y 15–16) ya incluyen 2027 en el nombre: no agregar año del ciclo actual.
+            $esRv = ($numCuota >= 10 && $numCuota <= 12) || $numCuota === 15 || $numCuota === 16;
+            $tituloMes = $esRv ? $mes : "$mes ($ano)";
+
             // Título de la cuota
             if ($esFutura) {
-                $titulo = "Cuota $numCuota - $mes ($ano) - MONTO SUJETO A AUMENTO";
+                $titulo = "Cuota $numCuota - $tituloMes - MONTO SUJETO A AUMENTO";
             } else {
-                $titulo = "Cuota $numCuota - $mes ($ano) - $ " . number_format($montoFacturado, 2, ',', '.');
+                $titulo = "Cuota $numCuota - $tituloMes - $ " . number_format($montoFacturado, 2, ',', '.');
             }
 
             // Monto abonado formateado

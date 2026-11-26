@@ -25,7 +25,7 @@ function ingresante_externo_2027_numero_cuota(): int
 
 function ingresante_externo_2027_nombre_cuota(): string
 {
-    return 'Adelanto de Reserva de vacante (2027)';
+    return 'Adelanto RV 2027';
 }
 
 /**
@@ -56,12 +56,12 @@ function resto_rv_nivel_2027_numero_cuota(): int
 
 function adelanto_rv_nivel_2027_nombre_cuota(): string
 {
-    return 'Adelanto de Reserva de Vacante 2027';
+    return 'Adelanto RV 2027';
 }
 
 function resto_rv_nivel_2027_nombre_cuota(): string
 {
-    return 'Resto de Reserva de Vacante 2027';
+    return 'Resto RV 2027';
 }
 
 /** Firma habilitada por adelanto de RV (EX cuota 10, o 3AJ/3BJ/6AP/6BP cuota 15). */
@@ -166,11 +166,11 @@ function cuota_nombre_para_curso(int $numCuota, string $curso = '', ?string $fal
         7 => 'Septiembre',
         8 => 'Octubre',
         9 => 'Noviembre',
-        10 => 'Adelanto de Reserva de vacante (2027)',
-        11 => 'Resto Reserva de Vacante',
-        12 => 'Reserva de Vacante 2026',
-        15 => 'Adelanto de Reserva de Vacante 2027',
-        16 => 'Resto de Reserva de Vacante 2027',
+        10 => 'Adelanto RV 2027',
+        11 => 'Resto RV 2027',
+        12 => 'Reserva de Vacante 2027',
+        15 => 'Adelanto RV 2027',
+        16 => 'Resto RV 2027',
     ];
 
     return $meses[$numCuota] ?? ('Cuota ' . $numCuota);
