@@ -98,10 +98,9 @@ if ($lfLoadError === null) {
             </div>
 
             <div class="campo" style="flex:1 1 100%;">
-                <label for="lista_json">Lista de familias/legajos (JSON o separados por coma)</label>
-                <input type="text" name="lista_json" id="lista_json"
-                       value="<?php echo $lfH($listaJsonRaw); ?>"
-                       placeholder='Ej: Numero de familia(10134) o Numero de Legajo (10144/01,4099/01,53/01)'>
+                <label for="lista_json">Lista de familias / legajos / DNI (JSON, coma o pegado de Excel)</label>
+                <textarea name="lista_json" id="lista_json" rows="3"
+                          placeholder="Ej: 10134, 10144/01&#10;o DNIs del Excel (uno por línea):&#10;54.290.066&#10;54956723"><?php echo $lfH($listaJsonRaw); ?></textarea>
             </div>
 
             <div class="campo">

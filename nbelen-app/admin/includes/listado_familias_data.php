@@ -47,7 +47,106 @@ function admin_lf_fetch_all_from_stmt($stmt) {
 // Extra: obtener código de escuela desde el curso (últimas 2 letras)
 // obtenerEscuelaDesdeCurso / cuotaANumeroMesLogico → cuotas_admin_lib.php
 
-// Parsear lista JSON / coma (familias y legajos mezclados)
+/** Normaliza DNI quitando puntos, guiones y cualquier no-dígito (pega Excel: 54.290.066). */
+function admin_lf_normalizar_dni($valor): string
+{
+    return preg_replace('/\D+/', '', (string)$valor) ?? '';
+}
+
+/** True si el token parece DNI argentino (7–8 dígitos), con o sin separadores. */
+function admin_lf_token_parece_dni(string $tok): bool
+{
+    // Los legajos llevan "/" (ej. 10144/01): no son DNI.
+    if (strpos($tok, '/') !== false) {
+        return false;
+    }
+
+    $dni = admin_lf_normalizar_dni($tok);
+    $len = strlen($dni);
+
+    return $dni !== '' && $len >= 7 && $len <= 8;
+}
+
+/**
+ * Expande un chunk de la lista (una celda/línea) a uno o más tokens.
+ * No parte DNIs con separador de miles (54.231.229 / 54 231 229) en fragmentos tipo "54".
+ *
+ * @return list<string>
+ */
+function admin_lf_expandir_chunk_lista(string $chunk): array
+{
+    $chunk = trim($chunk, " \t\n\r\0\x0B\"'");
+    if ($chunk === '') {
+        return [];
+    }
+
+    // Legajo(s): preservar el "/" intacto
+    if (strpos($chunk, '/') !== false) {
+        if (!preg_match('/\s/u', $chunk)) {
+            return [$chunk];
+        }
+        $out = [];
+        foreach (preg_split('/\s+/u', $chunk) as $p) {
+            $p = trim($p, " \t\"'");
+            if ($p !== '') {
+                $out[] = $p;
+            }
+        }
+        return $out;
+    }
+
+    // Varios DNIs con miles en una misma línea: "54.231.229 54.142.490" o "54 231 229 54 142 490"
+    if (preg_match_all('/\b\d{1,2}(?:[.\x{00A0}\s]\d{3}){2}\b/u', $chunk, $m) && $m[0] !== []) {
+        $rest = $chunk;
+        foreach ($m[0] as $hit) {
+            $rest = preg_replace('/' . preg_quote($hit, '/') . '/u', '', $rest, 1) ?? $rest;
+        }
+        if (trim(preg_replace('/[\s,;]+/u', '', $rest) ?? '') === '') {
+            $out = [];
+            foreach ($m[0] as $hit) {
+                $out[] = admin_lf_normalizar_dni($hit);
+            }
+            return $out;
+        }
+    }
+
+    // Una sola celda numérica (DNI con/sin separadores, o N° de familia)
+    if (preg_match('/^[\d.\x{00A0}\s\-]+$/u', $chunk)) {
+        $dniNorm = admin_lf_normalizar_dni($chunk);
+        if (strlen($dniNorm) >= 7 && strlen($dniNorm) <= 8) {
+            return [$dniNorm];
+        }
+        // Familia u otro código numérico: un solo token (no partir por espacios)
+        if ($dniNorm !== '') {
+            return [$dniNorm];
+        }
+    }
+
+    // Mezcla en la misma línea: "10134 10144/01"
+    if (preg_match('/\s/u', $chunk)) {
+        $out = [];
+        foreach (preg_split('/\s+/u', $chunk) as $p) {
+            $p = trim($p, " \t\"'");
+            if ($p === '') {
+                continue;
+            }
+            if (admin_lf_token_parece_dni($p)) {
+                $out[] = admin_lf_normalizar_dni($p);
+            } else {
+                $out[] = $p;
+            }
+        }
+        return $out;
+    }
+
+    if (admin_lf_token_parece_dni($chunk)) {
+        return [admin_lf_normalizar_dni($chunk)];
+    }
+
+    return [$chunk];
+}
+
+// Parsear lista JSON / coma / pegado Excel (familias, legajos y DNIs mezclados)
 function parseListaJson($str) {
     $str = trim($str);
     if ($str === '') return [];
@@ -60,15 +159,22 @@ function parseListaJson($str) {
         foreach ($decoded as $item) {
             if (is_string($item) || is_numeric($item)) {
                 $val = trim((string)$item);
-                if ($val !== '') $result[] = $val;
+                if ($val === '') {
+                    continue;
+                }
+                foreach (admin_lf_expandir_chunk_lista($val) as $tok) {
+                    $result[] = $tok;
+                }
             }
         }
     } else {
-        // Lista separada por coma / espacios
-        $parts = preg_split('/[,\s]+/', $str);
-        foreach ($parts as $p) {
-            $p = trim($p, " \t\n\r\0\x0B\"'");
-            if ($p !== '') $result[] = $p;
+        // Partir por salto de línea / coma / punto y coma.
+        // NO por espacios ni puntos: en Excel son separadores de miles del DNI.
+        $chunks = preg_split('/[\r\n,;]+/u', $str);
+        foreach ($chunks as $chunk) {
+            foreach (admin_lf_expandir_chunk_lista((string)$chunk) as $tok) {
+                $result[] = $tok;
+            }
         }
     }
 
@@ -503,23 +609,34 @@ $escuelaFiltro   = isset($_GET['escuela']) ? trim($_GET['escuela']) : ""; // CJ,
 if (strcasecmp($escuelaFiltro, 'ALL') === 0) {
     $escuelaFiltro = '';
 }
-// NUEVO: filtro mixto familias/legajos desde JSON o lista
+// Filtro mixto familias / legajos / DNI desde JSON, coma o pegado Excel
 $listaJsonRaw    = isset($_GET['lista_json']) ? trim($_GET['lista_json']) : "";
 $tokensFiltro    = parseListaJson($listaJsonRaw);
 $famIdsFiltro    = [];
 $legajosFiltro   = [];
+$dnisFiltro      = [];
 
 foreach ($tokensFiltro as $tok) {
     if (strpos($tok, '/') !== false) {
         // Contiene "/", lo tratamos como legajo
         $legajosFiltro[] = $tok;
-    } else {
-        // Sin "/", lo tratamos como N° de familia
-        $famIdsFiltro[] = $tok;
+        continue;
     }
+
+    if (admin_lf_token_parece_dni($tok)) {
+        // 7–8 dígitos → DNI. También se prueba como familia por si el N° coincide.
+        $dniNorm = admin_lf_normalizar_dni($tok);
+        $dnisFiltro[] = $dniNorm;
+        $famIdsFiltro[] = $dniNorm;
+        continue;
+    }
+
+    // Sin "/" y sin forma de DNI → N° de familia (ej. 54, 10134)
+    $famIdsFiltro[] = $tok;
 }
 
-$filtrarPorJson = (count($famIdsFiltro) > 0 || count($legajosFiltro) > 0);
+$dnisFiltro = array_values(array_unique($dnisFiltro));
+$filtrarPorJson = (count($famIdsFiltro) > 0 || count($legajosFiltro) > 0 || count($dnisFiltro) > 0);
 
 // Limitar mes lógico entre 1 y 12
 if ($mesSeleccionado < 1 || $mesSeleccionado > 12) {
@@ -654,7 +771,7 @@ $escuelaNorm  = mb_strtoupper($escuelaFiltro, 'UTF-8');
 foreach ($familias as $idFam => $fam) {
     $tieneDeuda = $fam['deuda_total'] > 0.01;
 
-    // 0) Filtro JSON (familias/legajos)
+    // 0) Filtro JSON (familias / legajos / DNI)
     if ($filtrarPorJson) {
         $matchJson = false;
 
@@ -662,11 +779,18 @@ foreach ($familias as $idFam => $fam) {
         if (in_array((string)$fam['nro_familia'], $famIdsFiltro, true)) {
             $matchJson = true;
         } else {
-            // ¿Coincide por algún legajo?
+            // ¿Coincide por legajo o DNI de algún alumno?
             foreach ($fam['alumnos'] as $alumno) {
                 if (in_array((string)$alumno['nro_legajo'], $legajosFiltro, true)) {
                     $matchJson = true;
                     break;
+                }
+                if ($dnisFiltro !== []) {
+                    $dniAlumno = admin_lf_normalizar_dni($alumno['dni_alumno'] ?? '');
+                    if ($dniAlumno !== '' && in_array($dniAlumno, $dnisFiltro, true)) {
+                        $matchJson = true;
+                        break;
+                    }
                 }
             }
         }

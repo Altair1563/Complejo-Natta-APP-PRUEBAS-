@@ -139,7 +139,8 @@ body.admin-standalone-page {
 }
 
 .filtros select,
-.filtros input[type="text"] {
+.filtros input[type="text"],
+.filtros textarea {
     padding: 7px 10px;
     border-radius: 10px;
     border: 1px solid var(--color-border-soft);
@@ -150,8 +151,17 @@ body.admin-standalone-page {
     transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
 }
 
+.filtros textarea {
+    width: 100%;
+    min-height: 4.5rem;
+    resize: vertical;
+    font-family: inherit;
+    line-height: 1.4;
+}
+
 .filtros select:focus,
-.filtros input[type="text"]:focus {
+.filtros input[type="text"]:focus,
+.filtros textarea:focus {
     border-color: rgba(148, 163, 184, 0.3);
     box-shadow: 0 0 0 1px rgba(148, 163, 184, 0.12);
     background: #3d4760;
@@ -469,7 +479,8 @@ tbody tr:nth-child(even):not(.row-marcado) {
     }
 
     .listado-familias-admin .filtros select,
-    .listado-familias-admin .filtros input[type="text"] {
+    .listado-familias-admin .filtros input[type="text"],
+    .listado-familias-admin .filtros textarea {
         font-size: 2rem;
     }
 
