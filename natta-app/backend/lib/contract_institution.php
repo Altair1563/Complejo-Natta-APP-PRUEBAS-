@@ -687,7 +687,7 @@ function contrato_cursos_pendientes_reubicacion(): array
         '3AHV', '3BHV', '3CHV', '3DHV',
         '3AJA', '3BJA',
         // Primaria, a la espera de secundaria.
-        '6AJN', '6CJN', '6DJN', '6EJN',
+        '6AJN', '6BJN', '6CJN', '6DJN', '6EJN',
         '6ASC', '6BSC',
         // Egresan de secundaria o superior.
         '61MB', '62MB', '63MB',
@@ -708,7 +708,7 @@ function contrato_msg_firma_bloqueada_reubicacion(string $curso): string
     $curso = mb_strtoupper(trim($curso), 'UTF-8');
 
     return 'Los alumnos que se encuentran en el curso ' . $curso
-        . ' podrán firmar el contrato en febrero, una vez que ubiquemos a los alumnos en su curso correcto.';
+        . ' podrán firmar el CONTRATO 2027 en febrero, una vez que reubiquemos a los alumnos en la nueva Institución.';
 }
 
 /**

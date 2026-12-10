@@ -555,7 +555,7 @@ const TEXTO_ESTADO_LINEA = {
   pendiente_firma: 'Estado del Contrato 2027: Pendiente de Firmar',
   firma_bloqueada_noviembre: 'Estará disponible una vez abonada la cuota de noviembre',
   firma_bloqueada_adelanto_rv: 'Estará disponible una vez abonada la CUOTA-10 Adelanto de Reserva de vacante (2027)',
-  firma_bloqueada_reubicacion: 'Los alumnos de este curso podrán firmar el contrato en febrero, una vez que los ubiquemos en su curso correcto.',
+  firma_bloqueada_reubicacion: 'Los alumnos de este curso podrán firmar el CONTRATO 2027 en febrero, una vez que reubiquemos a los alumnos en la nueva Institución.',
   pendiente_aprobacion: 'Contrato firmado – Requisitos pendientes',
   aprobado: 'Contrato firmado – Aprobado',
   inactivo_sin_firma: 'No aplica (alumno inactivo)',
@@ -1219,8 +1219,9 @@ function setInactiveNoSignState(el) {
 }
 
 /**
- * Enlaces del home hacia contratos.php: visible solo con noviembre abonado
- * (o si ya hay firma). Mismo texto Pendiente/Firmado/Aprobado que en Contratos.
+ * Enlaces del home hacia contratos.php: visibles si la firma está habilitada
+ * o ya hay firma. Firma bloqueada (noviembre / RV / reubicación) se oculta;
+ * el aviso de reubicación solo se muestra en contratos.php.
  */
 export async function initContratoEnlacesHome({ csrfToken }) {
   const links = Array.from(document.querySelectorAll('a.contrato-link-home[href*="contratos.php"]'));
@@ -1249,19 +1250,8 @@ export async function initContratoEnlacesHome({ csrfToken }) {
         hideLink(a);
         return;
       }
-      if (flow === 'firma_bloqueada_reubicacion') {
-        const msg = mensajeFirmaReubicacion(status);
-        a.removeAttribute('aria-hidden');
-        a.href = 'contratos.php';
-        a.style.textDecoration = 'none';
-        a.style.display = 'block';
-        a.classList.remove('btn-contract-pending', 'btn-contract-signed', 'btn-contract-review');
-        a.classList.add('btn-contract-blocked', 'contrato-reubicacion-home');
-        a.textContent = msg;
-        a.title = msg;
-        return;
-      }
-      // Sin noviembre abonado y sin firma: el acceso a firmar sigue bloqueado.
+      // Firma bloqueada (noviembre / adelanto RV / reubicación): el aviso largo
+      // de reubicación solo se muestra en contratos.php, no en el home.
       if (isFirmaBloqueadaFlow(flow)) {
         hideLink(a);
         return;

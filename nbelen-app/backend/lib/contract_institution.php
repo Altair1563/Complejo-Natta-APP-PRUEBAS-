@@ -657,10 +657,49 @@ function contrato_numero_cuota_noviembre(string $curso): int
 }
 
 /**
+ * Cursos que todavía no están en la institución del ciclo siguiente, o que egresan.
+ * La firma queda cerrada mientras el legajo conserve uno de estos códigos.
+ * Al cambiar el curso, el bloqueo desaparece solo.
+ *
+ * @return list<string>
+ */
+function contrato_cursos_pendientes_reubicacion(): array
+{
+    return [
+        // Jardín, a la espera de primaria.
+        '3AJ', '3BJ',
+        // Primaria, a la espera de secundaria.
+        '6AP', '6BP',
+        // Egresan de secundaria.
+        '6AS',
+    ];
+}
+
+function contrato_curso_pendiente_reubicacion(?string $curso): bool
+{
+    $c = mb_strtoupper(trim((string)$curso), 'UTF-8');
+
+    return $c !== '' && in_array($c, contrato_cursos_pendientes_reubicacion(), true);
+}
+
+function contrato_msg_firma_bloqueada_reubicacion(string $curso): string
+{
+    $curso = mb_strtoupper(trim($curso), 'UTF-8');
+
+    return 'Los alumnos que se encuentran en el curso ' . $curso
+        . ' podrán firmar el CONTRATO 2027 en febrero, una vez que reubiquemos a los alumnos en la nueva Institución.';
+}
+
+/**
  * Habilitación de firma: noviembre (ciclo regular), cuota 10 (EX) o cuota 15 (3AJ, 3BJ, 6AP, 6BP).
+ * Los cursos pendientes de reubicación no pueden firmar aunque el pago esté abonado.
  */
 function contrato_alumno_puede_firmar(mysqli $conn, string $legajo, string $curso): bool
 {
+    if (contrato_curso_pendiente_reubicacion($curso)) {
+        return false;
+    }
+
     if (curso_firma_por_adelanto_rv($curso)) {
         $adelanto = contrato_adelanto_rv_estado($conn, $legajo, $curso);
 
@@ -735,6 +774,10 @@ function contrato_msg_firma_bloqueada_adelanto_rv(string $curso = ''): string
 
 function contrato_msg_firma_bloqueada(string $curso): string
 {
+    if (contrato_curso_pendiente_reubicacion($curso)) {
+        return contrato_msg_firma_bloqueada_reubicacion($curso);
+    }
+
     if (curso_firma_por_adelanto_rv($curso)) {
         return contrato_msg_firma_bloqueada_adelanto_rv($curso);
     }

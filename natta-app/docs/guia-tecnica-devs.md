@@ -220,7 +220,7 @@ No hardcodear cursos `EX*` en vistas: usar `curso_es_ingresante_externo_2027()`.
 Lista en `contrato_cursos_pendientes_reubicacion()`:
 
 - Jardín → primaria: `3ACJ`, `3BCJ`, `3AHV`…`3DHV`, `3AJA`, `3BJA`
-- Primaria → secundaria: `6AJN`, `6CJN`, `6DJN`, `6EJN`, `6ASC`, `6BSC`
+- Primaria → secundaria: `6AJN`, `6BJN`, `6CJN`, `6DJN`, `6EJN`, `6ASC`, `6BSC`
 - Egreso: `61MB`, `62MB`, `63MB`, `7AET`, `4ISU`, `4PSU`
 
 `estado_flujo = firma_bloqueada_reubicacion`. El bloqueo cae solo al cambiar el código de curso en legajos. No agregar cursos a esa lista desde las vistas.

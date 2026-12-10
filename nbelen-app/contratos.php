@@ -282,7 +282,7 @@ if ($conn && !$conn->connect_error) {
                 <ul class="contratos-intro-list">
                     <li>En alumnos regulares se habilita una vez que la cuota de <strong>NOVIEMBRE</strong> se encuentre abonada.</li>
                     <li>En alumnos <strong>ingresantes 2027</strong> (cursos <strong>EXJ</strong>, <strong>EXP</strong> y <strong>EXS</strong>) se habilita únicamente cuando figure pagado el <strong>ADELANTO RV 2027</strong> (cuota 10, Adelanto de Reserva de vacante).</li>
-                    <li>En alumnos de <strong>3AJ</strong>, <strong>3BJ</strong>, <strong>6AP</strong> y <strong>6BP</strong> se habilita únicamente cuando figure pagada la <strong>CUOTA-15 Adelanto de Reserva de Vacante 2027</strong>.</li>
+                    <li>En alumnos de <strong>3AJ</strong>, <strong>3BJ</strong>, <strong>6AP</strong>, <strong>6BP</strong> y <strong>6AS</strong> podrán firmar el <strong>CONTRATO 2027</strong> en <strong>febrero</strong>, una vez que reubiquemos a los alumnos en la nueva Institución.</li>
                 </ul>
             </div>
 

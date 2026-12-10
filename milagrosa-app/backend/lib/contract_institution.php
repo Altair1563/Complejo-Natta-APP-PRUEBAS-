@@ -678,7 +678,7 @@ function contrato_msg_firma_bloqueada_reubicacion(string $curso): string
     $curso = mb_strtoupper(trim($curso), 'UTF-8');
 
     return 'Los alumnos que se encuentran en el curso ' . $curso
-        . ' podrán firmar el contrato en febrero, una vez que ubiquemos a los alumnos en su curso correcto.';
+        . ' podrán firmar el CONTRATO 2027 en febrero, una vez que reubiquemos a los alumnos en la nueva Institución.';
 }
 
 /**
